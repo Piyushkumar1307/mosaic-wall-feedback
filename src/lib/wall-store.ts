@@ -86,7 +86,29 @@ async function getStoredItems(): Promise<WallItem[]> {
     )
     .slice(-WALL_SIZE);
 
-  return assets.map((asset, index) => toWallItem(asset, index));
+  const items = assets.map((asset, index) => toWallItem(asset, index));
+  const occupied = new Set<number>();
+  const collisions: WallItem[] = [];
+
+  // Older uploads or simultaneous submissions can share a saved slot.
+  // Reserve each distinct slot first, then put collisions in free slots.
+  for (const item of items) {
+    if (occupied.has(item.slotIndex)) {
+      collisions.push(item);
+    } else {
+      occupied.add(item.slotIndex);
+    }
+  }
+
+  for (const item of collisions) {
+    const available = Array.from({ length: WALL_SIZE }, (_, index) => index)
+      .find((index) => !occupied.has(index));
+    if (available === undefined) break;
+    item.slotIndex = available;
+    occupied.add(available);
+  }
+
+  return items;
 }
 
 function notify(items: WallItem[]) {

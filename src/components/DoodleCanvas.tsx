@@ -1,5 +1,6 @@
 "use client";
 
+import { getStroke } from "perfect-freehand";
 import {
   forwardRef,
   useCallback,
@@ -9,7 +10,9 @@ import {
 } from "react";
 
 const STROKE_COLOR = "#000000";
-const STROKE_WIDTH = 6;
+const STROKE_SIZE = 6;
+
+type InputPoint = [x: number, y: number, pressure: number];
 
 export type DoodleCanvasHandle = {
   clear: () => void;
@@ -20,6 +23,9 @@ export type DoodleCanvasHandle = {
 type DoodleCanvasProps = {
   onDrawingChange?: (hasDrawing: boolean) => void;
   disabled?: boolean;
+  thickness: number;
+  smoothness: number;
+  strokeStyle: "uniform" | "natural" | "tapered";
 };
 
 function cropCanvasToDataUrl(canvas: HTMLCanvasElement): string | null {
@@ -28,7 +34,6 @@ function cropCanvasToDataUrl(canvas: HTMLCanvasElement): string | null {
 
   const { width, height } = canvas;
   const pixels = ctx.getImageData(0, 0, width, height).data;
-
   let minX = width;
   let minY = height;
   let maxX = 0;
@@ -50,7 +55,7 @@ function cropCanvasToDataUrl(canvas: HTMLCanvasElement): string | null {
 
   if (!found) return null;
 
-  const padding = Math.round(STROKE_WIDTH * 3 * (window.devicePixelRatio || 1));
+  const padding = Math.round(STROKE_SIZE * 3 * (window.devicePixelRatio || 1));
   minX = Math.max(0, minX - padding);
   minY = Math.max(0, minY - padding);
   maxX = Math.min(width - 1, maxX + padding);
@@ -58,7 +63,6 @@ function cropCanvasToDataUrl(canvas: HTMLCanvasElement): string | null {
 
   const cropW = maxX - minX + 1;
   const cropH = maxY - minY + 1;
-
   const cropped = document.createElement("canvas");
   cropped.width = cropW;
   cropped.height = cropH;
@@ -70,30 +74,62 @@ function cropCanvasToDataUrl(canvas: HTMLCanvasElement): string | null {
   return cropped.toDataURL("image/png");
 }
 
-function getPoint(
-  canvas: HTMLCanvasElement,
-  event: PointerEvent,
-): { x: number; y: number } {
+function getPoint(canvas: HTMLCanvasElement, event: PointerEvent): InputPoint {
   const rect = canvas.getBoundingClientRect();
+  return [
+    event.clientX - rect.left,
+    event.clientY - rect.top,
+    Math.max(0.1, event.pressure || 0.5),
+  ];
+}
 
-  return {
-    x: event.clientX - rect.left,
-    y: event.clientY - rect.top,
-  };
+function drawStroke(
+  ctx: CanvasRenderingContext2D,
+  points: InputPoint[],
+  isComplete: boolean,
+  thickness: number,
+  smoothness: number,
+  strokeStyle: DoodleCanvasProps["strokeStyle"],
+) {
+  if (points.length === 0) return;
+
+  const outline = getStroke(points, {
+    size: thickness,
+    thinning: strokeStyle === "uniform" ? 0 : 0.4,
+    smoothing: smoothness,
+    streamline: smoothness,
+    simulatePressure: strokeStyle !== "uniform",
+    last: isComplete,
+    start: { cap: true },
+    end: { cap: true, taper: strokeStyle === "tapered" ? thickness * 4 : 0 },
+  });
+
+  if (outline.length === 0) return;
+
+  ctx.beginPath();
+  const first = outline[0];
+  const last = outline[outline.length - 1];
+  ctx.moveTo((first[0] + last[0]) / 2, (first[1] + last[1]) / 2);
+  for (let index = 0; index < outline.length; index += 1) {
+    const point = outline[index];
+    const next = outline[(index + 1) % outline.length];
+    ctx.quadraticCurveTo(
+      point[0], point[1],
+      (point[0] + next[0]) / 2, (point[1] + next[1]) / 2,
+    );
+  }
+  ctx.closePath();
+  ctx.fill();
 }
 
 const DoodleCanvas = forwardRef<DoodleCanvasHandle, DoodleCanvasProps>(
-  function DoodleCanvas({ onDrawingChange, disabled = false }, ref) {
+  function DoodleCanvas({ onDrawingChange, disabled = false, thickness, smoothness, strokeStyle }, ref) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
-    const drawingRef = useRef(false);
-    const hasDrawnRef = useRef(false);
+    const strokesRef = useRef<InputPoint[][]>([]);
+    const activeStrokeRef = useRef<InputPoint[] | null>(null);
     const activePointerRef = useRef<number | null>(null);
-    const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
     const sizeRef = useRef({ width: 0, height: 0, ratio: 1 });
-    const strokeWidthRef = useRef(STROKE_WIDTH);
-
-    strokeWidthRef.current = STROKE_WIDTH;
 
     const notifyChange = useCallback(
       (hasDrawing: boolean) => {
@@ -102,12 +138,25 @@ const DoodleCanvas = forwardRef<DoodleCanvasHandle, DoodleCanvasProps>(
       [onDrawingChange],
     );
 
-    const applyStrokeStyle = useCallback((ctx: CanvasRenderingContext2D) => {
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = STROKE_COLOR;
-      ctx.lineWidth = strokeWidthRef.current;
-    }, []);
+    const render = useCallback(() => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const { width, height, ratio } = sizeRef.current;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = STROKE_COLOR;
+
+      for (const stroke of strokesRef.current) {
+        drawStroke(ctx, stroke, true, thickness, smoothness, strokeStyle);
+      }
+      if (activeStrokeRef.current) {
+        drawStroke(ctx, activeStrokeRef.current, false, thickness, smoothness, strokeStyle);
+      }
+    }, [thickness, smoothness, strokeStyle]);
 
     const setupCanvas = useCallback(() => {
       const canvas = canvasRef.current;
@@ -117,78 +166,43 @@ const DoodleCanvas = forwardRef<DoodleCanvasHandle, DoodleCanvasProps>(
       const ratio = window.devicePixelRatio || 1;
       const width = container.clientWidth;
       const height = container.clientHeight;
-
       if (width === 0 || height === 0) return;
 
       sizeRef.current = { width, height, ratio };
-
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
-
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-      applyStrokeStyle(ctx);
-      ctxRef.current = ctx;
-    }, [applyStrokeStyle]);
+      render();
+    }, [render]);
 
     useEffect(() => {
       const container = containerRef.current;
       if (!container) return;
 
       setupCanvas();
-
-      const observer = new ResizeObserver(() => {
-        setupCanvas();
-      });
+      const observer = new ResizeObserver(setupCanvas);
       observer.observe(container);
-
       return () => observer.disconnect();
     }, [setupCanvas]);
 
-    useEffect(() => {
-      const ctx = ctxRef.current;
-      if (ctx) {
-        applyStrokeStyle(ctx);
+    const appendPoint = useCallback((event: PointerEvent) => {
+      const canvas = canvasRef.current;
+      const activeStroke = activeStrokeRef.current;
+      if (!canvas || !activeStroke) return;
+
+      const coalesced = event.getCoalescedEvents?.();
+      const events = coalesced?.length ? coalesced : [event];
+      for (const pointerEvent of events) {
+        const point = getPoint(canvas, pointerEvent);
+        const previous = activeStroke.at(-1);
+        if (
+          !previous ||
+          Math.hypot(point[0] - previous[0], point[1] - previous[1]) > 0.1
+        ) {
+          activeStroke.push(point);
+        }
       }
-    }, [applyStrokeStyle]);
-
-    const markDrawn = useCallback(() => {
-      if (!hasDrawnRef.current) {
-        hasDrawnRef.current = true;
-        notifyChange(true);
-      }
-    }, [notifyChange]);
-
-    const startStroke = useCallback((x: number, y: number) => {
-      const ctx = ctxRef.current;
-      if (!ctx) return;
-
-      drawingRef.current = true;
-      applyStrokeStyle(ctx);
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-    }, [applyStrokeStyle]);
-
-    const continueStroke = useCallback(
-      (x: number, y: number) => {
-        const ctx = ctxRef.current;
-        if (!ctx || !drawingRef.current) return;
-
-        ctx.lineTo(x, y);
-        ctx.stroke();
-        markDrawn();
-      },
-      [markDrawn],
-    );
-
-    const endStroke = useCallback(() => {
-      drawingRef.current = false;
-      activePointerRef.current = null;
     }, []);
 
     useEffect(() => {
@@ -196,71 +210,64 @@ const DoodleCanvas = forwardRef<DoodleCanvasHandle, DoodleCanvasProps>(
       if (!canvas) return;
 
       const onPointerDown = (event: PointerEvent) => {
-        if (disabled) return;
-        if (activePointerRef.current !== null) return;
+        if (disabled || activePointerRef.current !== null) return;
 
         event.preventDefault();
         canvas.setPointerCapture(event.pointerId);
         activePointerRef.current = event.pointerId;
-
-        const point = getPoint(canvas, event);
-        startStroke(point.x, point.y);
+        activeStrokeRef.current = [getPoint(canvas, event)];
+        notifyChange(true);
+        render();
       };
 
       const onPointerMove = (event: PointerEvent) => {
         if (activePointerRef.current !== event.pointerId) return;
 
         event.preventDefault();
-        const point = getPoint(canvas, event);
-        continueStroke(point.x, point.y);
+        appendPoint(event);
+        render();
       };
 
-      const onPointerUp = (event: PointerEvent) => {
+      const endStroke = (event: PointerEvent) => {
         if (activePointerRef.current !== event.pointerId) return;
 
         event.preventDefault();
+        appendPoint(event);
+        const activeStroke = activeStrokeRef.current;
+        if (activeStroke?.length) strokesRef.current.push(activeStroke);
+        activeStrokeRef.current = null;
+        activePointerRef.current = null;
         if (canvas.hasPointerCapture(event.pointerId)) {
           canvas.releasePointerCapture(event.pointerId);
         }
-        endStroke();
-      };
-
-      const onPointerCancel = (event: PointerEvent) => {
-        if (activePointerRef.current !== event.pointerId) return;
-
-        if (canvas.hasPointerCapture(event.pointerId)) {
-          canvas.releasePointerCapture(event.pointerId);
-        }
-        endStroke();
+        render();
       };
 
       canvas.addEventListener("pointerdown", onPointerDown);
       canvas.addEventListener("pointermove", onPointerMove);
-      canvas.addEventListener("pointerup", onPointerUp);
-      canvas.addEventListener("pointercancel", onPointerCancel);
+      canvas.addEventListener("pointerup", endStroke);
+      canvas.addEventListener("pointercancel", endStroke);
 
       return () => {
         canvas.removeEventListener("pointerdown", onPointerDown);
         canvas.removeEventListener("pointermove", onPointerMove);
-        canvas.removeEventListener("pointerup", onPointerUp);
-        canvas.removeEventListener("pointercancel", onPointerCancel);
+        canvas.removeEventListener("pointerup", endStroke);
+        canvas.removeEventListener("pointercancel", endStroke);
       };
-    }, [continueStroke, disabled, endStroke, startStroke]);
+    }, [appendPoint, disabled, notifyChange, render]);
 
     useImperativeHandle(ref, () => ({
       clear: () => {
-        const ctx = ctxRef.current;
-        const { width, height } = sizeRef.current;
-        if (!ctx) return;
-
-        ctx.clearRect(0, 0, width, height);
-        hasDrawnRef.current = false;
+        strokesRef.current = [];
+        activeStrokeRef.current = null;
+        render();
         notifyChange(false);
       },
-      hasDrawing: () => hasDrawnRef.current,
+      hasDrawing: () =>
+        strokesRef.current.length > 0 || activeStrokeRef.current !== null,
       toDataUrl: () => {
         const canvas = canvasRef.current;
-        if (!canvas || !hasDrawnRef.current) return null;
+        if (!canvas || strokesRef.current.length === 0) return null;
         return cropCanvasToDataUrl(canvas);
       },
     }));

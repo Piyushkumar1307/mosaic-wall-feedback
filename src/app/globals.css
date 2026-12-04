@@ -260,6 +260,59 @@ body,
 }
 
 /* Signature entry — live controls aligned with the supplied tablet artwork. */
+.drawing-options {
+  position: absolute;
+  z-index: 3;
+  bottom: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 0.75rem;
+  color: #fff;
+  background: rgba(20, 20, 20, 0.92);
+  font-size: 0.8rem;
+}
+
+.drawing-options label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.drawing-options label span {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.drawing-options input {
+  width: 110px;
+  accent-color: #fbbf24;
+}
+
+.drawing-options select {
+  color: #111;
+  background: #fff;
+  border-radius: 0.3rem;
+  padding: 0.15rem;
+}
+
+@media (max-width: 600px) {
+  .drawing-options {
+    bottom: 0.25rem;
+    gap: 0.4rem;
+    padding: 0.4rem;
+    font-size: 0.7rem;
+  }
+
+  .drawing-options input { width: 75px; }
+}
+
 .submit-shell {
   display: grid;
   grid-template-columns: 1fr;
@@ -276,7 +329,7 @@ body,
   height: 100dvh;
   min-height: 100dvh;
   padding: 0;
-  background: #000 url("/signature-form-template.jpeg") center / cover no-repeat;
+  background: #000 url("/publicis-form-template.jpeg") center / cover no-repeat;
 }
 
 .submit-form {
@@ -284,8 +337,8 @@ body,
   top: 50%;
   left: 50%;
   display: block;
-  width: max(100vw, 178.771dvh);
-  height: max(100dvh, 55.9375vw);
+  width: max(100vw, 177.7778dvh);
+  height: max(100dvh, 56.25vw);
   max-width: none;
   min-height: 0;
   margin: 0;
@@ -294,10 +347,10 @@ body,
 
 .name-field {
   position: absolute;
-  left: 26.25%;
-  top: 34.3%;
-  width: 44.4%;
-  height: 12.7%;
+  left: 23.3%;
+  top: 26.3%;
+  width: 44.2%;
+  height: 12.5%;
   display: block;
   margin: 0;
 }
@@ -329,10 +382,10 @@ body,
 
 .signature-field {
   position: absolute;
-  left: 26.25%;
-  top: 48.85%;
-  width: 69.7%;
-  height: 38.55%;
+  left: 23.3%;
+  top: 41.55%;
+  width: 69.4%;
+  height: 54.3%;
   display: block;
   min-height: 0;
 }
@@ -386,7 +439,7 @@ body,
 .submit-message {
   position: absolute;
   left: 50%;
-  bottom: 2.3%;
+  bottom: 5rem;
   z-index: 2;
   width: max-content;
   max-width: 80%;
@@ -409,7 +462,7 @@ body,
 
   .submit-controls {
     right: 1.8%;
-    bottom: 2.2%;
+    bottom: 5rem;
   }
 
   .submit-clear-button,
@@ -441,16 +494,16 @@ body,
   position: relative;
   width: min(100vw, calc(100dvh * 16 / 9));
   aspect-ratio: 16 / 9;
-  background: #000 url("/signature-wall-template.png") center / contain no-repeat;
+  background: #000 url("/publicis-wall-template.jpeg") center / contain no-repeat;
 }
 
 /* This precisely matches the open white panel in the supplied artwork. */
 .signature-card-list {
   position: absolute;
-  left: 7.25%;
-  top: 34.5%;
-  width: 85.5%;
-  height: 54.25%;
+  left: 5%;
+  top: 28%;
+  width: 90%;
+  height: 62%;
 }
 
 .signature-card {

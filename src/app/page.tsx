@@ -7,6 +7,9 @@ export default function SubmitPage() {
   const canvasRef = useRef<DoodleCanvasHandle>(null);
   const [name, setName] = useState("");
   const [hasDrawing, setHasDrawing] = useState(false);
+  const [thickness, setThickness] = useState(8);
+  const [smoothness, setSmoothness] = useState(0.5);
+  const [strokeStyle, setStrokeStyle] = useState<"uniform" | "natural" | "tapered">("natural");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
     "idle",
   );
@@ -62,6 +65,24 @@ export default function SubmitPage() {
   return (
     <main className="submit-shell">
       <section className="submit-panel" aria-label="Sign the wall">
+        <div className="drawing-options" aria-label="Drawing options">
+          <label>
+            <span>Thickness <output>{thickness}px</output></span>
+            <input type="range" min="2" max="24" value={thickness} onChange={(event) => setThickness(Number(event.target.value))} />
+          </label>
+          <label>
+            <span>Smoothness <output>{Math.round(smoothness * 100)}%</output></span>
+            <input type="range" min="0" max="0.95" step="0.05" value={smoothness} onChange={(event) => setSmoothness(Number(event.target.value))} />
+          </label>
+          <label>
+            <span>Stroke</span>
+            <select value={strokeStyle} onChange={(event) => setStrokeStyle(event.target.value as typeof strokeStyle)}>
+              <option value="uniform">Uniform</option>
+              <option value="natural">Natural</option>
+              <option value="tapered">Tapered</option>
+            </select>
+          </label>
+        </div>
         <form onSubmit={handleSubmit} className="submit-form">
           <label className="name-field">
             <span className="sr-only">Your name</span>
@@ -88,6 +109,9 @@ export default function SubmitPage() {
               ref={canvasRef}
               onDrawingChange={setHasDrawing}
               disabled={!name.trim() || status === "sending"}
+              thickness={thickness}
+              smoothness={smoothness}
+              strokeStyle={strokeStyle}
             />
           </div>
 
