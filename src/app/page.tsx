@@ -64,8 +64,9 @@ export default function SubmitPage() {
 
   return (
     <main className="submit-shell">
-      <section className="submit-panel" aria-label="Sign the wall">
-        <div className="drawing-options" aria-label="Drawing options">
+        <details className="drawing-settings">
+          <summary>Drawing options</summary>
+          <div className="drawing-options" aria-label="Drawing options">
           <label>
             <span>Thickness <output>{thickness}px</output></span>
             <input type="range" min="2" max="24" value={thickness} onChange={(event) => setThickness(Number(event.target.value))} />
@@ -82,7 +83,9 @@ export default function SubmitPage() {
               <option value="tapered">Tapered</option>
             </select>
           </label>
-        </div>
+          </div>
+        </details>
+      <section className="submit-panel" aria-label="Sign the wall">
         <form onSubmit={handleSubmit} className="submit-form">
           <label className="name-field">
             <span className="sr-only">Your name</span>

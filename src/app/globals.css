@@ -260,17 +260,32 @@ body,
 }
 
 /* Signature entry — live controls aligned with the supplied tablet artwork. */
-.drawing-options {
-  position: absolute;
+.drawing-settings {
+  position: fixed;
   z-index: 3;
-  bottom: 0.75rem;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 0.75rem;
+  left: 0.75rem;
+  max-width: calc(100% - 1.5rem);
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.drawing-settings summary {
   width: max-content;
-  max-width: calc(100% - 1rem);
+  padding: 0.6rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 0.6rem;
+  background: #181818;
+  cursor: pointer;
+}
+
+.drawing-options {
   display: flex;
   flex-wrap: wrap;
+  width: max-content;
+  max-width: 100%;
   gap: 0.65rem;
+  margin-top: 0.35rem;
   padding: 0.65rem 0.8rem;
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 0.75rem;
@@ -304,7 +319,6 @@ body,
 
 @media (max-width: 600px) {
   .drawing-options {
-    bottom: 0.25rem;
     gap: 0.4rem;
     padding: 0.4rem;
     font-size: 0.7rem;
@@ -328,6 +342,8 @@ body,
   width: 100vw;
   height: 100dvh;
   min-height: 100dvh;
+  align-self: start;
+  overflow: hidden;
   padding: 0;
   background: #000 url("/publicis-form-template.jpeg") center / cover no-repeat;
 }
