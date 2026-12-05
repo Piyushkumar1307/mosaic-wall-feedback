@@ -31,10 +31,30 @@ Keep `/wall` open on the display, submit from `/` on the kiosk — doodles appea
 - New submissions **replace the oldest slot** when full
 - Wall updates via **Server-Sent Events** pushed immediately on submit (no polling)
 
-## Note
+## Cloudinary storage and fallback accounts
 
-Doodles are stored **in server memory** only. They are cleared when the server restarts or redeploys. Ideal for live events.
+Doodles are stored in Cloudinary. Configure a primary account in `.env.local`:
+
+```bash
+CLOUDINARY_CLOUD_NAME=your-primary-cloud
+CLOUDINARY_API_KEY=your-primary-key
+CLOUDINARY_API_SECRET=your-primary-secret
+```
+
+To keep accepting doodles when the primary account reaches a quota or rate limit,
+add one or more complete fallback accounts. They are attempted in numeric order:
+
+```bash
+CLOUDINARY_FALLBACK_1_CLOUD_NAME=your-fallback-cloud
+CLOUDINARY_FALLBACK_1_API_KEY=your-fallback-key
+CLOUDINARY_FALLBACK_1_API_SECRET=your-fallback-secret
+```
+
+The wall reads from every configured account, so doodles uploaded before and after
+the switch remain visible. Do not expose these variables to the browser or prefix
+them with `NEXT_PUBLIC_`.
 
 ## Deploy
 
-Deploy to [Render](https://render.com) or any Node host with `npm run build && npm run start`. No environment variables required.
+Deploy to [Render](https://render.com) or any Node host with `npm run build && npm run start`.
+Set the Cloudinary environment variables in the host's secret/environment settings.

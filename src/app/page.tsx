@@ -86,7 +86,7 @@ export default function SubmitPage() {
           </div>
         </details>
       <section className="submit-panel" aria-label="Sign the wall">
-        <form onSubmit={handleSubmit} className="submit-form">
+        <form id="signature-form" onSubmit={handleSubmit} className="submit-form">
           <label className="name-field">
             <span className="sr-only">Your name</span>
             <input
@@ -118,26 +118,6 @@ export default function SubmitPage() {
             />
           </div>
 
-          <div className="submit-controls">
-            <div className="submit-footer">
-              <button
-                type="button"
-                className="submit-clear-button"
-                onClick={() => canvasRef.current?.clear()}
-                disabled={!hasDrawing || status === "sending"}
-              >
-                Clear
-              </button>
-              <button
-                type="submit"
-                disabled={status === "sending" || !name.trim() || !hasDrawing}
-                className="submit-button"
-              >
-                {status === "sending" ? "Sending…" : "Send"}
-              </button>
-            </div>
-          </div>
-
           {status === "sent" && (
             <p className="submit-message success" role="status">
               Your signature is on the wall.
@@ -150,6 +130,26 @@ export default function SubmitPage() {
           )}
         </form>
       </section>
+      <div className="submit-controls">
+        <div className="submit-footer">
+          <button
+            type="button"
+            className="submit-clear-button"
+            onClick={() => canvasRef.current?.clear()}
+            disabled={!hasDrawing || status === "sending"}
+          >
+            Clear
+          </button>
+          <button
+            type="submit"
+            form="signature-form"
+            disabled={status === "sending" || !name.trim() || !hasDrawing}
+            className="submit-button"
+          >
+            {status === "sending" ? "Sending…" : "Send"}
+          </button>
+        </div>
+      </div>
     </main>
   );
 }

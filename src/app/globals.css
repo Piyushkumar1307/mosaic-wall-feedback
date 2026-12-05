@@ -259,7 +259,7 @@ body,
   color: #fca5a5;
 }
 
-/* Signature entry — live controls aligned with the supplied tablet artwork. */
+/* Signature entry — artwork and controls each have their own space. */
 .drawing-settings {
   position: fixed;
   z-index: 3;
@@ -328,8 +328,10 @@ body,
 }
 
 .submit-shell {
+  --submit-actions-height: 4.5rem;
   display: grid;
   grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1fr) var(--submit-actions-height);
   place-items: center;
   min-height: 100dvh;
   height: 100dvh;
@@ -338,14 +340,15 @@ body,
 
 .submit-panel {
   grid-column: 1;
+  grid-row: 1;
   position: relative;
   width: 100vw;
-  height: 100dvh;
-  min-height: 100dvh;
+  height: 100%;
+  min-height: 0;
   align-self: start;
   overflow: hidden;
   padding: 0;
-  background: #000 url("/publicis-form-template.jpeg") center / cover no-repeat;
+  background: #000 url("/publicis-form-template.jpeg") center / contain no-repeat;
 }
 
 .submit-form {
@@ -353,8 +356,8 @@ body,
   top: 50%;
   left: 50%;
   display: block;
-  width: max(100vw, 177.7778dvh);
-  height: max(100dvh, 56.25vw);
+  width: min(100vw, calc((100dvh - var(--submit-actions-height)) * 16 / 9));
+  height: min(calc(100dvh - var(--submit-actions-height)), 56.25vw);
   max-width: none;
   min-height: 0;
   margin: 0;
@@ -421,11 +424,13 @@ body,
 }
 
 .submit-controls {
-  position: absolute;
-  right: 2.5%;
-  bottom: 3.5%;
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: end;
+  align-self: center;
+  position: static;
   z-index: 1;
-  margin: 0;
+  margin: 0 1rem;
 }
 
 .submit-footer {
@@ -474,11 +479,6 @@ body,
 @media (max-width: 760px) {
   .submit-panel {
     width: 100vw;
-  }
-
-  .submit-controls {
-    right: 1.8%;
-    bottom: 5rem;
   }
 
   .submit-clear-button,
@@ -557,40 +557,21 @@ body,
 }
 
 .signature-card-enter::before {
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff 0 12%, #fef3c7 16% 28%, transparent 34%);
-  box-shadow:
-    0 -58px 0 -3px #fff7b0,
-    40px -42px 0 -4px #e9d5ff,
-    62px -5px 0 -3px #fbbf24,
-    46px 40px 0 -4px #f5d0fe,
-    0 62px 0 -3px #fff7b0,
-    -44px 42px 0 -4px #e9d5ff,
-    -62px 0 0 -3px #fbbf24,
-    -42px -42px 0 -4px #f5d0fe;
-  filter: drop-shadow(0 0 7px rgba(255, 236, 153, 0.92));
-  animation: signature-stardust 2s ease-out both;
+  width: 125%;
+  height: 70%;
+  border-radius: 999px;
+  background: radial-gradient(ellipse, rgba(255, 153, 31, 0.32), rgba(245, 65, 38, 0.12) 45%, transparent 72%);
+  animation: signature-ignition 2s ease-out both;
 }
 
 .signature-card-enter::after {
-  width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 20deg,
-    transparent 0 12%,
-    #fef3c7 17%,
-    #c084fc 30%,
-    transparent 43% 55%,
-    #fbbf24 68%,
-    #f5d0fe 80%,
-    transparent 92%
-  );
-  box-shadow: 0 0 28px 10px rgba(192, 132, 252, 0.35);
-  -webkit-mask: radial-gradient(transparent 55%, #000 58%);
-  mask: radial-gradient(transparent 55%, #000 58%);
-  animation: signature-fantasy-portal 2s ease-out both;
+  width: 110%;
+  height: 3px;
+  top: 88%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #ffad26 24%, #f34426 75%, transparent);
+  box-shadow: 0 0 12px rgba(255, 105, 31, 0.55);
+  animation: signature-speed-line 2s ease-out both;
 }
 
 .signature-card-image {
@@ -623,61 +604,69 @@ body,
     left: 50%;
     top: 50%;
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.16) rotate(-16deg);
+    transform: translate(-75%, -50%) scale(0.7) skewX(-12deg);
   }
-  18% {
+  25% {
     left: 50%;
     top: 50%;
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1.28) rotate(7deg);
+    transform: translate(-50%, -50%) scale(1.15) skewX(0deg);
   }
-  46% {
+  48% {
     left: 50%;
     top: 50%;
     opacity: 1;
-    transform: translate(-50%, -50%) scale(0.96) rotate(-2deg);
+    transform: translate(-50%, -50%) scale(1.05);
   }
   100% {
     left: var(--final-left);
     top: var(--final-top);
     opacity: 1;
-    transform: translate(-50%, -50%) scale(var(--card-scale, 1)) rotate(0deg);
+    transform: translate(-50%, -50%) scale(var(--card-scale, 1));
   }
 }
 
-@keyframes signature-stardust {
+@keyframes signature-ignition {
   0% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.15) rotate(0deg);
+    transform: translate(-50%, -50%) scale(0.4);
   }
   18% {
     opacity: 1;
   }
   48% {
-    opacity: 0.9;
-    transform: translate(-50%, -50%) scale(1.5) rotate(110deg);
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(1.15);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(3.5) rotate(240deg);
+    transform: translate(-50%, -50%) scale(1.4);
   }
 }
 
-@keyframes signature-fantasy-portal {
+@keyframes signature-speed-line {
   0% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(0.1) rotate(0deg);
+    transform: translate(-90%, -50%) scaleX(0.2) skewX(-25deg);
   }
   18% {
     opacity: 1;
   }
-  55% {
-    opacity: 0.8;
-    transform: translate(-50%, -50%) scale(3.5) rotate(250deg);
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scaleX(1) skewX(-25deg);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(6) rotate(540deg);
+    transform: translate(-25%, -50%) scaleX(0.3) skewX(-25deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signature-card-enter,
+  .signature-card-enter::before,
+  .signature-card-enter::after {
+    animation-duration: 0.01ms;
   }
 }
 
