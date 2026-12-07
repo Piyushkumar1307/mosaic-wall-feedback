@@ -485,7 +485,6 @@ body,
   background: transparent;
   transform: translate(-50%, -50%) scale(var(--card-scale, 1));
   transform-origin: center;
-  container-type: size;
 }
 
 .signature-card-enter {
@@ -545,7 +544,6 @@ body,
   padding: 2%;
   overflow: hidden;
   color: #111;
-  font-size: min(9cqw, 24cqh);
   font-weight: 700;
   line-height: 1.1;
   text-align: center;
@@ -553,12 +551,9 @@ body,
   overflow-wrap: anywhere;
 }
 
-.feedback-card-text[data-length="medium"] {
-  font-size: min(6cqw, 15cqh);
-}
-
-.feedback-card-text[data-length="long"] {
-  font-size: min(4cqw, 9cqh);
+.feedback-card-text span {
+  display: block;
+  max-width: 100%;
 }
 
 .signature-card-name {

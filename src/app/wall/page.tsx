@@ -31,6 +31,48 @@ type WallDoodleProps = {
   onError: (id: string) => void;
 };
 
+function FeedbackText({ feedback }: { feedback: string }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    const text = textRef.current;
+    if (!box || !text) return;
+
+    const resize = () => {
+      const width = box.clientWidth * 0.94;
+      const height = box.clientHeight * 0.94;
+      if (!width || !height) return;
+
+      // Find the largest font that fits the actual message and slot dimensions.
+      let low = 1;
+      let high = Math.max(1, Math.floor(height * 0.65));
+      while (low < high) {
+        const size = Math.ceil((low + high) / 2);
+        text.style.fontSize = `${size}px`;
+        if (text.scrollWidth <= width && text.scrollHeight <= height) {
+          low = size;
+        } else {
+          high = size - 1;
+        }
+      }
+      text.style.fontSize = `${low}px`;
+    };
+
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [feedback]);
+
+  return (
+    <div ref={boxRef} className="feedback-card-text">
+      <span ref={textRef}>{feedback}</span>
+    </div>
+  );
+}
+
 function WallDoodle({
   item,
   itemCount,
@@ -62,9 +104,7 @@ function WallDoodle({
       }}
     >
       {item.feedback ? (
-        <div className="feedback-card-text" data-length={item.feedback.length > 100 ? "long" : item.feedback.length > 40 ? "medium" : "short"}>
-          {item.feedback}
-        </div>
+        <FeedbackText feedback={item.feedback} />
       ) : (
         <img
           src={item.imageData}
