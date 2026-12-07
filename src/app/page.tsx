@@ -87,7 +87,7 @@ export default function SubmitPage() {
           </label>
 
           <label className="feedback-field">
-            <span className="sr-only">Your feedback</span>
+            <span className="sr-only">Type Your Message</span>
             <textarea
               value={feedback}
               onChange={(event) => {

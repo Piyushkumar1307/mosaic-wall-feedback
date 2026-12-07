@@ -318,19 +318,20 @@ body,
    matches the keyboard-only feedback field without changing the brand asset. */
 .feedback-field::before {
   position: absolute;
-  top: 4%;
+  top: 0;
   left: -22.5%;
   z-index: 1;
   display: flex;
   width: 22.5%;
-  height: 18%;
+  height: 100%;
   align-items: center;
-  content: "Feedback:";
+  content: "Type Your\A Message :";
   color: #fff;
   background: #000;
   font-size: clamp(1rem, 2.7vw, 2rem);
   font-weight: 700;
   line-height: 1;
+  white-space: pre;
   pointer-events: none;
 }
 
