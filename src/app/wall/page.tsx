@@ -61,17 +61,19 @@ function WallDoodle({
         }
       }}
     >
-      <img
-        src={item.imageData}
-        alt={
-          item.feedback
-            ? `Feedback from ${item.name || "guest"}: ${item.feedback}`
-            : `Feedback from ${item.name || "guest"}`
-        }
-        className="signature-card-image"
-        draggable={false}
-        onError={() => onError(item.feedbackId)}
-      />
+      {item.feedback ? (
+        <div className="feedback-card-text" data-length={item.feedback.length > 100 ? "long" : item.feedback.length > 40 ? "medium" : "short"}>
+          {item.feedback}
+        </div>
+      ) : (
+        <img
+          src={item.imageData}
+          alt={`Feedback from ${item.name || "guest"}`}
+          className="signature-card-image"
+          draggable={false}
+          onError={() => onError(item.feedbackId)}
+        />
+      )}
       <p className="signature-card-name">{item.name || "Guest"}</p>
     </div>
   );
