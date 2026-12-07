@@ -41,8 +41,9 @@ function FeedbackText({ feedback }: { feedback: string }) {
     if (!box || !text) return;
 
     const resize = () => {
-      const width = box.clientWidth * 0.94;
-      const height = box.clientHeight * 0.94;
+      const style = window.getComputedStyle(box);
+      const width = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const height = box.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
       if (!width || !height) return;
 
       // Find the largest font that fits the actual message and slot dimensions.
@@ -51,7 +52,7 @@ function FeedbackText({ feedback }: { feedback: string }) {
       while (low < high) {
         const size = Math.ceil((low + high) / 2);
         text.style.fontSize = `${size}px`;
-        if (text.scrollWidth <= width && text.scrollHeight <= height) {
+        if (text.scrollWidth <= text.clientWidth && text.scrollHeight <= height) {
           low = size;
         } else {
           high = size - 1;
