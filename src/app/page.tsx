@@ -97,7 +97,7 @@ export default function SubmitPage() {
               className="feedback-input"
               name="feedback"
               maxLength={MAX_FEEDBACK_LENGTH}
-              placeholder="Type your feedback here"
+              placeholder="Type your message"
               autoCapitalize="sentences"
               inputMode="text"
               disabled={status === "sending"}
