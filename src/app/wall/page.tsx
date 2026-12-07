@@ -59,7 +59,6 @@ function FeedbackText({ feedback }: { feedback: string }) {
         }
       }
       text.style.fontSize = `${low}px`;
-      box.parentElement?.style.setProperty("--feedback-name-size", `${low + 4}px`);
     };
 
     resize();
