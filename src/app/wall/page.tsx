@@ -48,7 +48,7 @@ function FeedbackText({ feedback }: { feedback: string }) {
 
       // Find the largest font that fits the actual message and slot dimensions.
       let low = 1;
-      let high = Math.max(1, Math.floor(height * 0.65));
+      let high = Math.max(1, Math.min(Math.floor(height * 0.65), Math.floor(parseFloat(style.fontSize))));
       while (low < high) {
         const size = Math.ceil((low + high) / 2);
         text.style.fontSize = `${size}px`;
@@ -59,6 +59,7 @@ function FeedbackText({ feedback }: { feedback: string }) {
         }
       }
       text.style.fontSize = `${low}px`;
+      box.parentElement?.style.setProperty("--feedback-name-size", `${low + 4}px`);
     };
 
     resize();

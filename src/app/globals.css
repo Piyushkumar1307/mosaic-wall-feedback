@@ -545,6 +545,7 @@ body,
   padding: 2%;
   overflow: hidden;
   color: #111;
+  font-size: clamp(0.45rem, calc(1.15vw - 4px), calc(1rem - 4px));
   font-weight: 700;
   line-height: 1.1;
   text-align: center;
@@ -563,7 +564,7 @@ body,
   margin: 0;
   overflow: hidden;
   color: #1f2937;
-  font-size: clamp(0.7rem, 1.15vw, 1rem);
+  font-size: var(--feedback-name-size, clamp(0.7rem, 1.15vw, 1rem));
   font-weight: 700;
   line-height: 1.2;
   padding-left: 0;
