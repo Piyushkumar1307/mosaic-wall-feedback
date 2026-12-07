@@ -3,12 +3,14 @@ import "server-only";
 import { v2 as cloudinary } from "cloudinary";
 import { WALL_SIZE } from "@/lib/constants";
 
-const SIGNATURE_FOLDER = "mosaicwall-feedback/signatures";
+// Keep the original folder so existing wall items remain available.
+const FEEDBACK_FOLDER = "mosaicwall-feedback/signatures";
 
 export type WallItem = {
   slotIndex: number;
   feedbackId: string;
   name: string;
+  feedback?: string;
   imageData: string;
   createdAt: string;
 };
@@ -103,6 +105,7 @@ function toWallItem(asset: CloudinaryAsset, fallbackSlotIndex: number): WallItem
     slotIndex,
     feedbackId: asset.public_id,
     name: context.name || "Guest",
+    feedback: context.feedback || undefined,
     imageData: asset.secure_url,
     createdAt: asset.created_at,
   };
@@ -155,7 +158,7 @@ async function getStoredItems(): Promise<StoredWallItem[]> {
       const result = await cloudinary.api.resources({
         resource_type: "image",
         type: "upload",
-        prefix: `${SIGNATURE_FOLDER}/`,
+        prefix: `${FEEDBACK_FOLDER}/`,
         max_results: 100,
         context: true,
         ...provider.options,
@@ -237,8 +240,9 @@ export function subscribe(listener: WallListener) {
 
 export async function submitFeedback({
   name,
+  feedback,
   imageData,
-}: Pick<WallItem, "name" | "imageData">): Promise<WallItem> {
+}: Pick<WallItem, "name" | "feedback" | "imageData">): Promise<WallItem> {
   const existingItems = await getStoredItems();
   const oldestItem =
     existingItems.length >= WALL_SIZE ? existingItems[0] : undefined;
@@ -257,12 +261,13 @@ export async function submitFeedback({
   for (const [index, provider] of providers.entries()) {
     try {
       upload = await cloudinary.uploader.upload(imageData, {
-        folder: SIGNATURE_FOLDER,
-        public_id: `signature-${Date.now()}-${crypto.randomUUID()}`,
+        folder: FEEDBACK_FOLDER,
+        public_id: `feedback-${Date.now()}-${crypto.randomUUID()}`,
         resource_type: "image",
         overwrite: false,
         context: {
           name,
+          feedback: feedback ?? "",
           slotIndex: String(slotIndex),
         },
         ...provider.options,
@@ -294,10 +299,10 @@ export async function submitFeedback({
         ...oldestItem.provider.options,
       });
     } catch (error) {
-      // The new doodle was stored successfully, so keep it visible even if
+      // The new feedback was stored successfully, so keep it visible even if
       // Cloudinary cannot immediately remove the superseded asset.
       console.warn(
-        "Could not remove the oldest Cloudinary doodle:",
+        "Could not remove the oldest Cloudinary feedback item:",
         getErrorMessage(error),
       );
     }
@@ -309,7 +314,7 @@ export async function submitFeedback({
       secure_url: upload.secure_url,
       created_at: upload.created_at,
       context: {
-        custom: { name, slotIndex: String(slotIndex) },
+        custom: { name, feedback: feedback ?? "", slotIndex: String(slotIndex) },
       },
     },
     slotIndex,

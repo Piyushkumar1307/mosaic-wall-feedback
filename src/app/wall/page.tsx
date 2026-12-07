@@ -11,6 +11,7 @@ type WallItem = {
   slotIndex: number;
   feedbackId: string;
   name: string;
+  feedback?: string;
   imageData: string;
   createdAt: string;
 };
@@ -62,7 +63,11 @@ function WallDoodle({
     >
       <img
         src={item.imageData}
-        alt={`Signature of ${item.name || "guest"}`}
+        alt={
+          item.feedback
+            ? `Feedback from ${item.name || "guest"}: ${item.feedback}`
+            : `Feedback from ${item.name || "guest"}`
+        }
         className="signature-card-image"
         draggable={false}
         onError={() => onError(item.feedbackId)}
@@ -205,7 +210,7 @@ export default function WallPage() {
         .map((item) => item.feedbackId);
 
       if (options?.fromInitialFetch) {
-        // Existing doodles on page load — show without entry animation.
+        // Existing feedback on page load — show without entry animation.
       } else if (addedIds.length > 0 && initialFetchDoneRef.current) {
         for (const id of addedIds) triggerEntrance(id);
       }
@@ -224,7 +229,7 @@ export default function WallPage() {
           );
         }
       } else if (addedIds.length > 0) {
-        // A new signature pauses any idle replay for another ten minutes.
+        // A new feedback item pauses any idle replay for another ten minutes.
         setLastActivityAt(Date.now());
         if (validItems.length >= WALL_SIZE) {
           // Every replacement creates a new full-wall snapshot.
@@ -329,7 +334,7 @@ export default function WallPage() {
   useEffect(() => {
     if (itemCount < WALL_SIZE || !fullWallSnapshotKey) return;
 
-    // Wait until the signature that fills or replaces a full wall has settled.
+    // Wait until the feedback that fills or replaces a full wall has settled.
     const snapshotTimer = window.setTimeout(
       () => void downloadFullWallSnapshot(),
       ENTRY_ANIMATION_MS + 200,
@@ -341,7 +346,7 @@ export default function WallPage() {
   return (
     <main className="wall-shell">
       <section className="wall-canvas" aria-label="Signed feedback">
-        <h1 className="sr-only">Signature Wall</h1>
+        <h1 className="sr-only">Feedback Wall</h1>
         <div ref={wallArtboardRef} className="wall-artboard">
           <div className="signature-card-list">
             {visibleItems.map((item) => (
